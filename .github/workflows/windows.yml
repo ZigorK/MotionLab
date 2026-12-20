@@ -1,0 +1,49 @@
+name: MotionLab Windows
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Prepare tools
+        shell: pwsh
+        run: |
+          choco install ffmpeg innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Build tools unavailable' }
+          "C:\Program Files (x86)\Inno Setup 6" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { throw "Cannot create environment" }
+      - name: Build and verify
+        shell: pwsh
+        env:
+          MOTIONLAB_HOME: ${{ runner.temp }}/MotionLab
+          PYTHONUTF8: '1'
+        run: |
+          ./packaging/windows.ps1
+          if (-not (Test-Path dist/MotionLab-Setup.exe)) { throw 'Installer missing' }
+          $dir = Join-Path $env:RUNNER_TEMP 'MotionLabInstalled'
+          $install = Start-Process dist/MotionLab-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installation failed' }
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $check = Start-Process "$dir/MotionLab.exe" -ArgumentList '--check' -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Installed app failed' }
+          $remove = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotionLab-win64
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            dist/MotionLab-Windows-x64.zip
+            dist/MotionLab-Setup.exe

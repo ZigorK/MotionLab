@@ -1,0 +1,72 @@
+name: MotionLab release
+on:
+  push:
+    tags: ['sport-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          mapfile -t packages < scripts/ubuntu-deps.txt
+          sudo apt-get install -y "${packages[@]}" ffmpeg libopengl0
+          bash scripts/setup.sh
+          .venv/bin/python -m pip install pyinstaller==6.22.3
+      - name: Verify resources and sports algorithms
+        run: |
+          source .venv/bin/activate
+          export MOTIONLAB_HOME="$RUNNER_TEMP/MotionLab"
+          bash scripts/model.sh
+          bash scripts/sport_sample.sh
+          python -m pytest -q -W error tests/test_calisthenics.py tests/test_sport_*.py
+      - name: Build and verify both Ubuntu packages
+        run: |
+          source .venv/bin/activate
+          bash packaging/linux.sh
+          (cd dist && sha256sum -c SPORT-SHA256SUMS)
+          docker build -t motionlab-test-ubuntu24:local - < packaging/Dockerfile.test
+          bash packaging/test_install.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotionLab-ubuntu
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+          path: |
+            dist/MotionLab-Ubuntu24-amd64.deb
+            dist/MotionLab-Linux-x64.tar.gz
+  publish:
+    needs: [ubuntu, windows]
+    if: startsWith(github.ref, 'refs/tags/sport-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          pattern: MotionLab-*
+          merge-multiple: true
+      - name: Publish verified packages
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(MotionLab-Setup.exe MotionLab-Windows-x64.zip MotionLab-Ubuntu24-amd64.deb MotionLab-Linux-x64.tar.gz)
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MotionLab ${GITHUB_REF_NAME#sport-v}" \
+            --notes "Windows x64 — установщик EXE или переносимый ZIP. Ubuntu 24.04 x64 — пакет DEB или архив TAR.GZ. Python включён. Для знакомства откройте «Разобрать пример». Контрольные суммы файлов приведены в SHA256SUMS." \
+            "${files[@]}" SHA256SUMS

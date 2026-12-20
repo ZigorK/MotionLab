@@ -1,0 +1,35 @@
+{
+  "count": 1,
+  "ex": "jacks",
+  "codec": "vp9",
+  "resolution": [
+    1280,
+    720
+  ],
+  "decoded_hz": 291.37632573856575,
+  "quality": {
+    "ok": true,
+    "coverage": [
+      1.0
+    ],
+    "problems": [],
+    "warnings": [
+      "Для быстрых фаз желательно 60 кадр/с. Сейчас 30.0."
+    ],
+    "fps": 29.968190189184664,
+    "frames": 180,
+    "max_gap": 0.034000000000000696,
+    "processed_hz": 16.914020983632724,
+    "variable": false
+  },
+  "reps": [
+    6
+  ],
+  "scores": [
+    85.911293822546
+  ],
+  "sync": 0,
+  "same_file_control": [
+    97.24548088437841
+  ]
+}

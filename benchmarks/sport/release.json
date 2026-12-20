@@ -1,0 +1,72 @@
+{
+  "revision": "6705569cdc4ae1db63769b2db94419ea66bc0a83",
+  "files": {
+    "MotionLab-Example.html": {
+      "bytes": 3175494,
+      "sha256": "46a0941dbdac9e620d81c8a36c9f05669dd218e3bc0366ffab8c43e39feddb81"
+    },
+    "MotionLab-Handbook.html": {
+      "bytes": 67114,
+      "sha256": "b5cc2c67491318e1ef34f2d66fdf6ca8773f7d3fb80808749e2ac06a624661c1"
+    },
+    "MotionLab-Home.png": {
+      "bytes": 137105,
+      "sha256": "beb03ab674ed52ea3ded0e7bc5cd0946357c8548dde5523ae00710085f71ea64"
+    },
+    "MotionLab-Journal.html": {
+      "bytes": 3319454,
+      "sha256": "f44c3fd5ca04e5abd967807ebc05cc7cc2551453c5236b7713c5752e29a35477"
+    },
+    "MotionLab-Light.zip": {
+      "bytes": 27981225,
+      "sha256": "216ce5587db93c885e70aea5346d028fffbb506e8981d27cd91e1d89cb2707f4"
+    },
+    "MotionLab-Linux-x64.tar.gz": {
+      "bytes": 385213137,
+      "sha256": "1dde383d7db5fdd9625b350067a6a9eb57acc7c39d6dbd6da6919c47067280c9"
+    },
+    "MotionLab-Results.png": {
+      "bytes": 292128,
+      "sha256": "45fa757d701514bb3fe609906aef0039c904f3871906dabbc26a2ecbc6d351f3"
+    },
+    "MotionLab-Sport.html": {
+      "bytes": 1567773,
+      "sha256": "797ce1ee972da23feaff762b42d827d1e122eb0432b6bce98ba3560fa6d987de"
+    },
+    "MotionLab-Ubuntu24-amd64.deb": {
+      "bytes": 383851516,
+      "sha256": "b05c9559f17288d053026fdc435696e16a446ba5e3c7ef1e1c6e00ccd2a620d0"
+    },
+    "MotionLab-Ubuntu24.zip": {
+      "bytes": 570690823,
+      "sha256": "25c1e5365f43533617bac18397b2c7f166f5bf92a49c174690ab3e1744edb75c"
+    }
+  },
+  "tests": {
+    "host_pytest": 191,
+    "source_offline_pytest": 191,
+    "source_light_subset": 13,
+    "linux_ubuntu_24_x64_no_system_python": [
+      "DEB install + --check + uninstall",
+      "portable extract + --check"
+    ],
+    "model_demo": {
+      "frames": 180,
+      "repetitions": 6,
+      "similarity_percent": 85.911293822546
+    },
+    "programmatic_live_participants": [
+      1,
+      2
+    ],
+    "win_amd64": "pip cross-platform dry-run only",
+    "not_verified": [
+      "UVC hardware in sport mode",
+      "Android hardware in sport mode",
+      "two athletes on live camera",
+      "coach validation",
+      "native Windows build",
+      "independent external accuracy"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+# Компоненты MotionLab
+Файлы программы распространяются как учебная сборка для локальных испытаний. Условия сторонних компонентов сохраняются. Список версий рядом в components.txt, лицензии wheel в подкаталогах, лицензия scrcpy в _internal/tools. Видеофрагмент и преобразования данных описаны в SPORT_SOURCES.md. Внешние ссылки открываются по действию пользователя.
+
+* MediaPipe и неизменённый [Pose Landmarker Lite float16 v1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) от Google. Инструмент загрузки и контроль SHA-256 в scripts/model.sh исходного проекта.
+* Qt / PySide6. Используются разделяемые библиотеки Qt, [LGPL v3](https://www.gnu.org/licenses/lgpl-3.0.html), [исходные тексты Qt](https://download.qt.io/official_releases/qt/) и [Qt for Python](https://download.qt.io/official_releases/QtForPython/). Библиотеки в _internal допускают замену на совместимую сборку и отладку изменений.
+* PyAV и OpenCV содержат нативные медиабиблиотеки. [FFmpeg](https://ffmpeg.org/download.html), [PyAV](https://github.com/PyAV-Org/PyAV), [сборка зависимостей](https://github.com/PyAV-Org/pyav-ffmpeg), [OpenCV](https://github.com/opencv/opencv-python). До публичного выпуска требуется отдельно провести аудит лицензий бинарных кодеков, обязательств по предоставлению исходного кода и условий распространения для целевой страны.
+* [scrcpy 5.0.1](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1) и включённые в архив поставщика инструменты ADB. Код MotionLab использует локальный USB-режим.
+
+## Ресурсы студии 1.1
+Проекции DVIDS и условия использования приведены в SPORT_SOURCES.md. Файл sports.jpg сгенерирован для карточек MotionLab и не используется как эталон. В оформлении использованы статические начертания 400, 600, 700 и 800 из [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope), полученные через fontTools. Copyright 2018 The Manrope Project Authors. Лицензия SIL OFL 1.1 включена в _internal/motionlab/studio/Manrope-OFL.txt.

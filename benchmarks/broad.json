@@ -1,0 +1,30 @@
+{
+  "01": [
+    "01_undisturbed_slow_rotation_A.mat",
+    "0ec0ee5d7d517dcee07e10f02b3a9805c3560856"
+  ],
+  "06": [
+    "06_undisturbed_fast_rotation_A.mat",
+    "6de97dce75cd8568bedeb4bd6b0b1916d8b768fe"
+  ],
+  "15": [
+    "15_undisturbed_fast_translation_A.mat",
+    "110e4065d0486e7b14b2832b112c21d32f5c2f3a"
+  ],
+  "21": [
+    "21_undisturbed_fast_combined.mat",
+    "bdafa899ef89fd92c7130d9ed0ce0f4ee87ada31"
+  ],
+  "39": [
+    "39_disturbed_mixed.mat",
+    "4596a374b9c24dc8adf6d351df75fde9f408973d"
+  ],
+  "07": [
+    "07_undisturbed_fast_rotation_B.mat",
+    "305918cf7a59bd42c2e0dfef18db9ead529bbf84"
+  ],
+  "16": [
+    "16_undisturbed_fast_translation_B.mat",
+    "d7c536e8e365d5853017d4a338144a157dbc5386"
+  ]
+}

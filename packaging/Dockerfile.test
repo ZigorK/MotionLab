@@ -1,0 +1,5 @@
+FROM ubuntu:24.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0t64 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-render-util0 libxcb-image0 libxcb-xkb1 libxcb-xinerama0 libxcb-randr0 libxcb-shape0 libxcb-xfixes0 libx11-xcb1 libdbus-1-3 libfontconfig1 fonts-dejavu-core libsm6 libxext6 libxi6 libxrender1 libxrandr2 libxinerama1 libxcursor1 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libxtst6 libopengl0 xvfb xauth && ! command -v python3
+RUN apt-get install -y --no-install-recommends libgles2 v4l-utils && ! command -v python3
+USER ubuntu
+WORKDIR /home/ubuntu

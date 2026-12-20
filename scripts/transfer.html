@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotionLab • Перенос, запуск и проверка</title>
+<link rel="icon" href="@@ICON@@">
+<style>
+:root{--ink:#112f30;--muted:#47635f;--sea:#076956;--paper:#f5f7f5;--line:#d6e2dc;--lime:#c6f55d;--coal:#102a2b;--rail:255px}
+*{box-sizing:border-box}
+html{scroll-padding-top:22px}
+body{margin:0;background:var(--paper);font:16px/1.58 system-ui,"Segoe UI",sans-serif;color:var(--ink)}
+a{color:var(--sea);text-underline-offset:3px}a:hover{color:#14443a}
+button,.action,input,summary{cursor:pointer}button,.action{font:inherit;font-weight:650;font-size:.88rem;color:var(--sea);background:white;border:1px solid var(--line);border-radius:9px;padding:.56em .94em;text-decoration:none}
+button:hover,.action:hover{background:#e2eee8}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #26997c;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--coal);color:white;display:flex;flex-direction:column;overflow:auto;padding:30px 19px 24px}
+.brand{font-size:23px;font-weight:750;display:flex;align-items:center;gap:12px;padding-left:9px;letter-spacing:-.8px}
+.brand img{width:39px;height:39px}
+nav{display:grid;gap:4px;padding-top:36px}
+nav a{display:flex;align-items:baseline;gap:13px;font-size:14px;color:#dcf0e9;text-decoration:none;font-weight:500;line-height:1.35;padding:12px 10px;border-radius:9px}
+nav a::before{content:attr(data-num);color:#99b8ae;font:12px ui-monospace,monospace}
+nav a:hover,nav a.active{background:#234743;color:white}
+nav a.active::before{color:var(--lime)}
+.bottom{margin-top:auto;padding:30px 10px 0;font-size:13px;color:#a8c9bf}
+.bottom b{color:var(--lime);font-weight:550}
+main{max-width:calc(1180px + var(--rail));margin:0 auto;padding:24px 4vw 50px calc(var(--rail) + 4vw)}
+.top,.split,.codehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{margin-bottom:20px;font-size:14px;color:var(--muted)}
+.hero{padding:clamp(24px,3vw,44px);border-radius:22px;background:#133638;color:white;display:grid;grid-template-columns:1.18fr 1fr;gap:26px;align-items:center}
+.kicker,.num{font-size:12px;color:var(--sea);text-transform:uppercase;letter-spacing:1.4px;font-weight:730}
+.hero .kicker{color:var(--lime)}
+h1,h2,h3{line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,3.15vw,47px);letter-spacing:-.04em;margin:15px 0}
+h2{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.034em;margin:.35em 0 .62em}
+h3{font-size:20px;letter-spacing:-.02em;margin:1.45em 0 .5em}
+p{margin:.65em 0 1em}ul,ol{padding-left:1.28em}
+li{margin:.45em 0}li::marker{font-weight:bold;color:var(--sea)}
+.hero p{font-size:16px;color:#d9ebe7;margin:0}
+.hero img{border:3px solid #36645b}
+.zoom{display:block;width:100%;border:0;background:none!important;padding:0;cursor:zoom-in}
+.zoom img{width:100%;display:block;border-radius:12px}
+section{margin-bottom:45px}
+section+section{padding-top:27px;border-top:1px solid var(--line)}
+.routes,.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:17px 0}
+.card,details,.panel{background:white;border-radius:15px;border:1px solid var(--line);padding:19px 21px;min-width:0}
+.card{display:flex;flex-direction:column;align-items:flex-start}
+.card h3,.panel h3{margin:0 0 .4em}
+.card p,.sub,figcaption{font-size:.92rem;color:var(--muted)}
+.card p{margin:0 0 1em}
+.card .action{margin-top:auto}
+.action.primary{color:white;background:var(--sea);border-color:var(--sea)}
+.action.primary:hover{background:#075343}
+.badge{font-size:12px;font-weight:700;display:inline-block;background:#def4e7;color:#105947;border-radius:6px;padding:.28em .66em;margin:0 0 12px}
+.badge.amber{background:#fff0d6;color:#82500d}
+.note{padding:15px 20px;margin:18px 0;background:#e3f3e8;border-radius:11px;border-left:4px solid #3b8c6b}
+.note.warn{background:#fff1dc;color:#70420a;border-color:#e4a247}
+code,pre{font: .89em/1.62 "Cascadia Mono",Consolas,"Liberation Mono",monospace}
+code{overflow-wrap:anywhere;background:#e5eee9;border-radius:5px;padding:.12em .3em}
+.hash{display:block;padding:10px}
+.code{background:#112e30;border-radius:12px;overflow:hidden;margin:12px 0 18px;color:#f2fdf6;break-inside:avoid}
+.codehead{padding:9px 16px;color:#a9d8c8;font-size:13px;border-bottom:1px solid #345450}
+.codehead button{font-size:13px;padding:4px 10px;color:var(--lime);background:#294644;border:1px solid #41605d}
+pre{margin:0;overflow:auto;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+details{margin:12px 0}summary{font-weight:650;color:var(--sea)}
+details>:last-child,.panel>:last-child{margin-bottom:0}
+table{width:100%;border-spacing:0;border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;font-size:15px;margin:16px 0;table-layout:fixed}
+th,td{text-align:left;padding:13px 15px;vertical-align:top;overflow-wrap:anywhere}
+th{background:#e6eeea;font-size:13px;color:#37534e}
+tr+tr td,tbody tr:first-child td{border-top:1px solid var(--line)}
+th:first-child{width:30%}
+figure{margin:18px 0 24px}
+figure img{border:1px solid var(--line)}
+figcaption{margin-top:7px}
+.check{display:flex;align-items:flex-start;gap:12px;padding:13px 0;cursor:pointer}
+.check+.check{border-top:1px solid var(--line)}
+.check input{flex:0 0 auto;width:19px;height:19px;accent-color:var(--sea);margin:4px 0 0}
+.check span{font-size:15px}
+.check b{display:block;}
+.check input:checked+span b{color:var(--sea)}
+progress{width:100%;height:10px;display:block;margin:10px 0;accent-color:var(--sea)}
+dialog{max-width:96vw;max-height:96vh;overflow:auto;border:0;border-radius:15px;padding:12px;color:var(--ink)}
+dialog::backdrop{background:#0b2325d9}dialog img{max-width:100%;max-height:81vh;display:block;margin:auto}
+dialog .split{margin-bottom:10px}footer{font-size:14px;color:var(--muted)}
+@media(max-width:1110px){:root{--rail:222px}main{padding-right:3vw;padding-left:calc(var(--rail) + 3vw)}aside{padding-left:12px;padding-right:12px}.hero{gap:20px;padding:23px}.hero p{font-size:15px}}
+@media(max-width:880px){aside{position:static;width:auto;padding:16px}.brand{font-size:20px;padding:0}.brand img{width:32px;height:32px}nav{display:flex;padding-top:12px;overflow-x:auto;scrollbar-color:#426261 transparent;scrollbar-width:thin}nav a{white-space:nowrap;gap:7px}.bottom{display:none}main{padding:18px 4vw}.hero{grid-template-columns:1.2fr 1fr}}
+@media(max-width:660px){.hero,.routes,.two{grid-template-columns:1fr}.hero{padding:22px}.hero .zoom{max-width:340px}.top{font-size:.8rem}body{font-size:15px}.card,.panel,details{padding:16px}th,td{font-size:14px;padding:10px}th:first-child{width:35%}section{margin-bottom:30px}.split{flex-wrap:wrap}}
+@media print{body{font-size:10pt;background:white}main{margin:0;padding:0}aside,.top,button:not(.zoom),.action,dialog,progress{display:none}.hero{display:block;padding:0;background:white;color:#163532}.hero p,.hero .kicker{color:#163532}.hero .zoom{display:none}h1{font-size:26pt}h2{font-size:19pt}h3{font-size:14pt}section{margin-bottom:16px}section+section{padding-top:16px}
+h1,h2,h3,summary{break-after:avoid}.check,tr,figure,.card{break-inside:avoid}figure img{max-width:150mm;margin:auto}
+pre,.code,.codehead{background:#eef1ef;color:#162e2c;font-size:9pt}details{display:block}details>summary{list-style:none}table,th,td,.check span,figcaption,.card p{font-size:10pt}a{text-decoration:none;color:inherit}}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand"><img alt="" src="@@ICON@@">MotionLab</div>
+<nav aria-label="Разделы">
+<a href="#start" data-num="01" class="active">С чего начать</a>
+<a href="#ubuntu" data-num="02">Установка Ubuntu</a>
+<a href="#windows" data-num="03">Запуск Windows</a>
+<a href="#build" data-num="04">Сборка приложения</a>
+<a href="#changes" data-num="05">Что изменилось</a>
+<a href="#demo" data-num="06">Первый разбор</a>
+<a href="#test" data-num="07">Проверки на ноутбуке</a>
+<a href="#device" data-num="08">Телефон и камера</a>
+<a href="#lab" data-num="09">Лаборатория</a>
+<a href="#fix" data-num="10">Если что-то не так</a>
+</nav>
+<div class="bottom"><b>● &nbsp; Офлайн-справочник</b><br>Выпуск 1.0 · 16.12.2026</div>
+</aside>
+<main>
+<section id="start">
+<div class="top"><span>Руководство по переносу &nbsp; / &nbsp; 1.0</span><button type="button" id="print">Печать / PDF</button></div>
+<div class="hero">
+<div><div class="kicker">Установка и проверка</div><h1>MotionLab на другом компьютере</h1><p>Передайте один файл <strong>MotionLab-Full.zip</strong>. Внутри есть этот справочник, готовое приложение для Ubuntu и полный исходный проект.</p></div>
+<button class="zoom" aria-label="Увеличить главный экран"><img src="@@HOME@@" alt="Главный экран MotionLab с кнопкой «Разобрать пример»"></button>
+</div>
+<div class="routes">
+<div class="card"><span class="badge">Сборка проверена</span><h3>Ubuntu 24.04 x64</h3><p>Для быстрого старта откройте DEB или распакуйте переносимую сборку. Python уже внутри.</p><a class="action primary" href="#ubuntu">Установить на Ubuntu →</a></div>
+<div class="card"><span class="badge amber">Нужна проверка на Windows</span><h3>Windows 10 / 11 x64</h3><p>Сначала запустите исходники через Python 3.12. Для выпуска EXE предусмотрен отдельный сценарий.</p><a href="#windows" class="action">Открыть инструкцию Windows →</a></div>
+</div>
+<h3>Что скопировать на флешку</h3>
+<p>На исходном ноутбуке в «Файлах» нажмите Ctrl+L и введите <code>~/Documents/ArmMotionV2/dist/MotionLab-Transfer</code>. В этой папке два файла. Для переноса достаточно ZIP размером около 1,34 ГБ. HTML рядом можно прочитать до распаковки, в том числе без интернета.</p>
+<ol>
+<li>Скопируйте ZIP на локальный диск второго компьютера. Для сборки предусмотрите около 10 ГБ свободного места с запасом на временные файлы.</li>
+<li>Выберите «Извлечь всё» или «Распаковать сюда». Откройте извлечённую папку <code>MotionLab</code>. Запуск из окна архиватора может оставить приложение без зависимостей.</li>
+<li>Откройте <code>MotionLab.html</code> в браузере. Команды для исходников ниже выполняются в <code>MotionLab/project</code>, где находятся <code>run.sh</code> и <code>requirements.txt</code>. В файловом менеджере откройте эту папку и выберите «Открыть в терминале».</li>
+</ol>
+<details><summary>Что внутри и как проверить целостность</summary>
+<div class="code" data-lang="Состав архива"><pre>MotionLab/
+  MotionLab.html                этот справочник
+  Ubuntu/                       DEB, переносимая версия, SHA256SUMS
+  project/
+    scripts/setup.sh            первичная установка на Ubuntu
+    run.sh                      рабочие команды Ubuntu
+    packaging/                  сборка Windows и Ubuntu
+    motionlab/                  исходники двух режимов
+    tests/                      автотесты
+    hardware/                   схема KiCad
+    benchmarks/                 контрольные данные
+    wheels/                     зависимости Python и сборщика для Linux x64
+    vendor/                     комплект scrcpy для Ubuntu
+    pose.task и sample.webm     модель позы и пример без звука</pre></div>
+<p>Исходники соответствуют приложению <code>6705569</code>. Сюда входят документация и сценарии сборки. Личная история, записи с телефона, папки <code>.git</code>, <code>.venv</code> и <code>runs</code> не переносятся.</p>
+<p>Откройте терминал в папке с ZIP. Сравните результат своей команды с суммой во внешнем HTML, который лежит рядом с ZIP. Регистр букв не важен.</p>
+<!--DIGEST-->
+<div class="code" data-lang="Ubuntu"><pre>sha256sum MotionLab-Full.zip</pre></div>
+<div class="code" data-lang="Windows · PowerShell"><pre>Get-FileHash .\MotionLab-Full.zip -Algorithm SHA256</pre></div>
+<p>Если с собой только ZIP, при распаковке проверьте, что архиватор не сообщил об ошибках. На Ubuntu можно дополнительно выполнить следующую команду по отдельности внутри <code>Ubuntu</code> и <code>project</code>.</p>
+<div class="code" data-lang="Ubuntu"><pre>sha256sum --quiet -c SHA256SUMS</pre></div>
+</details>
+</section>
+<section id="ubuntu">
+<div class="num">02 / Ubuntu</div>
+<h2>Запустить готовую версию</h2>
+<p>Откройте <code>MotionLab/Ubuntu</code>. Выберите один из двух вариантов. Установка системных библиотек может потребовать доступа к сети и прав администратора.</p>
+<h3>Вариант А · установить через центр приложений</h3>
+<p>Дважды нажмите <code>MotionLab-Ubuntu24-amd64.deb</code> и выберите «Установить». В меню приложений появятся <b>MotionLab</b> и <b>MotionLab-Lab</b>. Если окно установки не открылось, выполните в папке <code>Ubuntu</code> следующие команды.</p>
+<div class="code" data-lang="Ubuntu · папка Ubuntu"><pre>sudo apt update
+sudo apt install ./MotionLab-Ubuntu24-amd64.deb</pre></div>
+<p>Программа установится в <code>/opt/MotionLab</code>. Для проверки запустите из меню MotionLab и перейдите к <a href="#demo">первому разбору</a>.</p>
+<h3>Вариант Б · распаковать и открыть</h3>
+<p>Извлеките <code>MotionLab-Linux-x64.tar.gz</code> в отдельную папку на локальном диске. Откройте вложенную папку MotionLab и запустите файл <b>MotionLab</b>. Сохраните рядом каталог <code>_internal</code>. Для лаборатории используйте файл <b>MotionLab-Lab</b>.</p>
+<div class="code" data-lang="Ubuntu · альтернативный запуск из папки Ubuntu"><pre>tar -xzf MotionLab-Linux-x64.tar.gz
+./MotionLab/MotionLab</pre></div>
+<p>Для ярлыков в меню можно выполнить <code>bash MotionLab/add-shortcuts.sh</code> из той же папки. Если переместили распакованную версию, создайте ярлыки снова.</p>
+<h3>Вариант В · запустить исходники</h3>
+<p>Для изменения кода и запуска тестов откройте терминал в <b>project</b>. Нужный сценарий называется <b>scripts/setup.sh</b>. Отдельного файла <code>scripts.sh</code> в проекте нет.</p>
+<div class="code" data-lang="Ubuntu · project · один раз"><pre>sudo apt update
+sudo apt install -y $(cat scripts/ubuntu-deps.txt)
+bash scripts/setup.sh</pre></div>
+<p>Установщик проверит контрольные суммы, создаст <code>.venv</code> и возьмёт библиотеки из <code>wheels</code>. Дождитесь сообщения об успешной установке. Дальше запускайте нужный режим одной командой.</p>
+<div class="code" data-lang="Спортивный режим"><pre>bash run.sh</pre></div>
+<div class="code" data-lang="Инженерный режим"><pre>bash run.sh lab</pre></div>
+<div class="note">Если хотите сразу посмотреть результат, откройте <a href="#demo">пример без камеры</a>. Пересобирать приложение для этого не нужно.</div>
+</section>
+<section id="windows">
+<div class="num">03 / Windows</div>
+<h2>Первый запуск на Windows</h2>
+<div class="note warn"><b>Готового MotionLab.exe в архиве нет.</b> Подготовлены проект и сценарий сборки. Нативный запуск на Windows пока не проверен. Для установки зависимостей и подготовки EXE понадобится интернет.</div>
+<ol>
+<li>Извлеките архив в короткий путь, например <code>C:\Work</code>. В проводнике перейдите в <code>MotionLab\project</code>.</li>
+<li>Установите <a href="https://www.python.org/downloads/windows/">Python 3.12 для Windows x64</a> с командой <code>py</code> и <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows">PowerShell 7</a>. После установки откройте новое окно PowerShell в папке проекта.</li>
+<li>Проверьте версию Python, создайте своё локальное окружение и установите зависимости. Пакеты из папки <code>wheels</code> предназначены для Linux. Сценарий ниже берёт совместимые версии из индекса Python.</li>
+</ol>
+<div class="code" data-lang="PowerShell 7 · project"><pre>py -3.12 --version
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check</pre></div>
+<p>При ошибке установки остановитесь и проверьте последнюю строку сообщения. Для обычного запуска через Python уже есть <code>pose.task</code> и <code>sample.webm</code>. Откройте спортивное окно.</p>
+<div class="code" data-lang="Спортивный режим"><pre>.\.venv\Scripts\python.exe -m motionlab</pre></div>
+<p>Закройте окно перед запуском следующей команды в том же терминале.</p>
+<div class="code" data-lang="Инженерный режим"><pre>.\.venv\Scripts\python.exe -m motionlab --lab</pre></div>
+<p>Сначала выполните <a href="#demo">пример из файла</a>. Видеоустройства Windows, DirectShow, Android и функции лаборатории, использующие Linux, предстоит проверять отдельно.</p>
+</section>
+<section id="build">
+<div class="num">04 / Для разработчика</div>
+<h2>Как собрать исполняемую версию</h2>
+<p>Сборка нужна, если вы изменили исходники или хотите подготовить приложение для другого человека. <a href="https://pyinstaller.org/en/stable/operating-mode.html">PyInstaller</a> упаковывает Python, библиотеки и ресурсы под текущую ОС. Собирайте Windows-версию на Windows, а Linux-версию на Ubuntu.</p>
+<h3>Ubuntu · получить DEB и переносимый архив</h3>
+<p>Выполните вариант В из <a href="#ubuntu">раздела 02</a>. Перед правками кода один раз подготовьте среду на нетронутой копии проекта. Скрипт установки сверяет исходники с контрольными суммами. Откройте Bash в папке <code>project</code>. Если системных утилит нет, установите их.</p>
+<div class="code" data-lang="Ubuntu · системные инструменты"><pre>sudo apt install -y git curl ffmpeg dpkg gzip libpython3.12</pre></div>
+<p>В полном комплекте уже есть модель, демонстрационное видео, PyInstaller и архив scrcpy. Перенесите scrcpy в каталог сборки указанной командой. При наличии системных пакетов этот этап можно выполнить без интернета.</p>
+<div class="code" data-lang="Bash · project"><pre>source .venv/bin/activate
+python -m pip install --no-index --find-links=wheels pyinstaller==6.22.3
+mkdir -p build
+cp vendor/scrcpy-linux-x86_64-v5.0.1.tar.gz build/
+bash packaging/linux.sh</pre></div>
+<p>Сценарий заново создаёт каталог <code>build/portable/MotionLab</code>. Храните свои файлы вне него. В <code>project/dist</code> появятся <code>MotionLab-Ubuntu24-amd64.deb</code> и <code>MotionLab-Linux-x64.tar.gz</code>. Проверьте их контрольные суммы и запустите встроенную проверку.</p>
+<div class="code" data-lang="Bash · project"><pre>(cd dist &amp;&amp; sha256sum -c SPORT-SHA256SUMS)
+QT_QPA_PLATFORM=offscreen build/portable/MotionLab/MotionLab --check</pre></div>
+<p>Признаки успеха — две строки <code>OK</code> для файлов и строка <code>MotionLab OK</code> со списком повторов. Для передачи папки целиком сохраняйте <code>_internal</code> и оба запускаемых файла. Для передачи через флешку проще взять TAR.GZ.</p>
+<details><summary>Чистая Ubuntu без системного Python · дополнительная проверка в Docker</summary>
+<p>После сборки, если Docker уже установлен и доступен, из <code>project</code> создайте образ с графическими библиотеками и виртуальным экраном. Загрузка базового образа и системных пакетов требует сети.</p>
+<div class="code" data-lang="Bash · project"><pre>docker build -t motionlab-test-ubuntu24:local - &lt; packaging/Dockerfile.test
+bash packaging/test_install.sh</pre></div>
+<p>Сценарий проверяет установку и удаление DEB, затем запуск извлечённого архива в одноразовом контейнере. Дождитесь двух строк <code>MotionLab OK</code>. В контейнере нет камеры, предупреждение про <code>/dev/video0</code> ожидаемо. Оба окна на настоящем мониторе и подключение USB проверяйте отдельно.</p>
+</details>
+<h3>Windows · получить EXE и установщик</h3>
+<p>Сначала пройдите <a href="#windows">раздел 03</a>. Установите <a href="https://ffmpeg.org/download.html">FFmpeg</a> с кодировщиком libvpx-vp9 и добавьте папку с ffmpeg.exe в PATH. Для установщика дополнительно понадобится <a href="https://jrsoftware.org/isdl.php">Inno Setup 6</a> с командой ISCC.exe в PATH. Снова откройте PowerShell 7 в <code>project</code>.</p>
+<div class="code" data-lang="PowerShell 7 · проверка инструментов"><pre>py -3.12 --version
+Get-Command ffmpeg
+ffmpeg -encoders | Select-String libvpx-vp9</pre></div>
+<p>Последняя команда должна показать строку с <code>libvpx-vp9</code>. Если нужен установщик, проверьте также <code>Get-Command ISCC.exe</code>. Для первой сборки используйте чистую копию проекта и доступ к сети. Сценарий скачает исходное видео примера и Windows-версию scrcpy, заново подготовит <code>sample.webm</code>, выполнит часть тестов, соберёт программу и запустит самопроверку.</p>
+<div class="code" data-lang="PowerShell 7 · project"><pre>.\packaging\windows.ps1</pre></div>
+<table>
+<thead><tr><th>Ожидаемый результат</th><th>Путь относительно project</th></tr></thead>
+<tbody>
+<tr><td>Программа</td><td><code>build\portable\MotionLab\MotionLab.exe</code>. Рядом должна остаться папка <code>_internal</code>.</td></tr>
+<tr><td>Лаборатория</td><td><code>build\portable\MotionLab\Lab.cmd</code> или запуск MotionLab.exe с аргументом <code>--lab</code>.</td></tr>
+<tr><td>Для переноса</td><td><code>dist\MotionLab-Windows-x64.zip</code>. Извлеките полностью на втором компьютере.</td></tr>
+<tr><td>При наличии ISCC</td><td><code>dist\MotionLab-Setup.exe</code>. Проверьте установку, создание ярлыков и удаление на тестовом компьютере.</td></tr>
+</tbody></table>
+<div class="note warn">Для Windows предварительно проверена доступность Python-пакетов. Успех сборки и запуска на Windows ещё предстоит подтвердить. В проекте также есть сценарий GitHub Actions <code>.github/workflows/windows.yml</code> для отдельного запуска на Windows.</div>
+</section>
+<section id="changes">
+<div class="num">05 / Возможности</div>
+<h2>Что изменилось в версии 1.0</h2>
+<p>Теперь MotionLab открывает тренировки. Прежняя инженерная лаборатория доступна отдельным запуском. Приложение обрабатывает записи локально, микрофон не нужен.</p>
+<table>
+<thead><tr><th>Раздел</th><th>Что можно сделать</th></tr></thead>
+<tbody>
+<tr><td>Главная</td><td>Разобрать готовый пример без телефона, выбрать своё видео или открыть последнюю тренировку.</td></tr>
+<tr><td>Анализ видео</td><td>Выбрать MP4, MOV, AVI, MKV или WebM, посмотреть ролик, отметить начало и конец упражнения, исправить зеркальность. Поддержка конкретной записи зависит от кодека и корректности временных меток.</td></tr>
+<tr><td>Live-тренировка</td><td>Выбрать внешнюю камеру и доступный режим, проверить видимость суставов, записать видео без звука и после остановки проанализировать сохранённые кадры.</td></tr>
+<tr><td>Спортсмены</td><td>Указать стойку и размеры. Для руки используются пропорции плеча и предплечья, для прыжков — длина ноги и ширина плеч. Рост, масса, опыт и ведущая рука хранятся для журнала.</td></tr>
+<tr><td>Эталоны</td><td>Открыть демонстрационные оптические траектории CMU или сохранить эталон из видео тренера. Для двух участников нужен парный образец.</td></tr>
+<tr><td>Разбор и история</td><td>Сопоставить движения по фазам, перейти к моменту отличия, просмотреть кадры, сравнить тренировки с одним образцом, открыть или удалить результаты.</td></tr>
+<tr><td>Настройки</td><td>Открыть хранилище, изменить отображение скелета, проверить наличие модели, свободное место и скорость анализа.</td></tr>
+<tr><td>MotionLab-Lab</td><td>Проверить физику MuJoCo, приводы руки и виртуальные IMU, калибровку, АЦП, ЦАП, фильтрацию, спектр, эталонные данные и экспорт.</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><span class="badge">Бокс · 1 человек</span><h3>Джеб и кросс</h3><p>Пользователь выбирает прямое движение передней или задней руки. Вид сбоку. Сравниваются угол локтя, вылет руки, наклон корпуса, высота второй кисти и длительность фаз.</p></div>
+<div class="card"><span class="badge">Фитнес · 1 или 2 человека</span><h3>Прыжки «звезда»</h3><p>Вид спереди. Сравниваются подъём и симметрия рук, разведение ног, наклон и темп. В паре каждый получает свою оценку. Разница времени вершин показана отдельно.</p></div>
+</div>
+<p>Автоматическая классификация ударов, хук, апперкот, комбинации и парный бокс не реализованы. Одна камера даёт проекцию движения. Из неё нельзя надёжно определить силу удара, глубину или нагрузку на суставы.</p>
+</section>
+<section id="demo">
+<div class="num">06 / Показ без телефона</div>
+<h2>Первый разбор за три минуты</h2>
+<ol>
+<li>В MotionLab нажмите <b>«Разобрать пример»</b>. На компьютере запустится распознавание позы в шестисекундном видео. Дождитесь окончания обработки.</li>
+<li>Проверьте скелет на изображении. В проверенном запуске получено 180 кадров, около 30 кадров/с. Сообщение о желательных 60 кадрах/с для прыжков допускает продолжение.</li>
+<li>Нажмите <b>«Получить разбор»</b>. Слева видно выполнение на видео, справа — оптический образец. Выберите первый повтор.</li>
+<li>Откройте замечание около <b>0,68 с</b>. При возврате угол разведения ног составлял примерно 25° при 38° у образца. Включите 0,25× и пройдите несколько кадров кнопками «‹ Кадр» и «Кадр ›».</li>
+<li>Пролистайте ниже до показателей повтора. Откройте «История» и убедитесь, что запись открывается повторно без расчёта.</li>
+</ol>
+<figure><button class="zoom" aria-label="Увеличить результаты"><img alt="Результаты первого повтора, видео слева и образец CMU справа" src="@@RESULT@@"></button><figcaption>Снимок реального запуска. Нажмите на изображение, чтобы увеличить. Номер повтора и среднее всей тренировки показаны отдельно.</figcaption></figure>
+<div class="note"><b>Что означает 85,91%.</b> В контрольном запуске это среднее сходство шести повторов с выбранным образцом. Первый повтор дал около 89,6%. На другом компьютере возможны небольшие различия. Подгонять настройки ради 90% не нужно.</div>
+<details><summary>Как объяснить результат преподавателю</summary>
+<p>MediaPipe оценивает позу по видеокадрам. Алгоритм находит завершённые повторы и их вершины. Для сравнения формы он сопоставляет точки внутри каждой фазы методом DTW. Длительности выноса или раскрытия и возврата отдельно сравниваются по исходным временным меткам.</p>
+<p>Четыре признака формы дают 76% веса, два временных — 24%. Балл одного признака равен <b>100 × 2<sup>−(ошибка / допуск)²</sup></b>. При точном совпадении он равен 100%, при ошибке в один допуск — 50%. Допуски предварительные. Процент пригодных кадров, уверенность модели и сходство движений относятся к разным вопросам.</p>
+<p>Сравнение с образцом описывает расхождение в данном ракурсе. Для независимого подтверждения качества советов нужны разметка тренера и контрольная выборка. Для точности IMU нужна отдельная физическая проверка. Внешняя точность всей системы 90% не подтверждена.</p>
+</details>
+<h3>Как сравнить собственное исполнение с тренером</h3>
+<p>В «Эталоны → Добавить из видео» выберите упражнение, исполнителя и роли. Загрузите запись с согласия участника, выделите полный повтор и сохраните образец. В «Анализ видео» выберите тот же вид спорта и число людей, загрузите своё видео и выберите сохранённый образец. Сохраняйте одинаковый ракурс и естественную скорость записи. У файлов, заранее экспортированных в замедлении, шкала времени уже изменена.</p>
+</section>
+<section id="test">
+<div class="num">07 / После переноса</div>
+<h2>Что проверить на новом ноутбуке</h2>
+<p>Сначала проверьте программу без телефона. Отмечайте выполненные действия в списке. Галочки сохраняются в браузере на этом компьютере, если он разрешает локальное хранение. Для передачи результатов используйте печать в PDF.</p>
+<div class="panel">
+<div class="split"><strong id="counter" aria-live="polite">Проверки на этом компьютере</strong><button id="reset" type="button">Сбросить отметки</button></div>
+<progress id="done" value="0" max="8" aria-label="Прогресс проверок"></progress>
+<label class="check"><input type="checkbox" id="c1"><span><b>1. Запуск после переноса</b>Оба режима открываются по отдельности. Кириллица отображается правильно. Запуск без камеры не приводит к закрытию программы.</span></label>
+<label class="check"><input type="checkbox" id="c2"><span><b>2. Производительность</b>Откройте «Настройки → Проверить скорость». Запишите отдельно скорость чтения файла и анализа позы. Если распознавание медленнее записи, дождитесь итоговой обработки после остановки.</span></label>
+<label class="check"><input type="checkbox" id="c3"><span><b>3. Пример без камеры</b>Выполните раздел 06. Видны ролик и образец, найдено около шести повторов. Переход на замечание и кадр назад меняют изображение.</span></label>
+<label class="check"><input type="checkbox" id="c4"><span><b>4. Импорт и собственный эталон</b>Добавьте project/sample.webm как образец для одного человека в «Фитнес → Прыжки „звезда“». В «Анализ видео» выберите тот же файл и этот образец. Результат должен ссылаться на присвоенное вами имя. Итог может быть ниже 100%, поскольку повторы сравниваются с одним центральным по длительности повтором.</span></label>
+<label class="check"><input type="checkbox" id="c5"><span><b>5. Неподходящее видео</b>Для одиночного примера выберите двух участников. Ожидается сообщение о числе людей или недостатке пригодных кадров. Оценка отсутствующего человека должна быть недоступна.</span></label>
+<label class="check"><input type="checkbox" id="c6"><span><b>6. История и удаление</b>Дважды обработайте пример с одним и тем же образцом. Перезапустите приложение, сравните записи, удалите только пробную тренировку. Загруженный исходник должен остаться.</span></label>
+<label class="check"><input type="checkbox" id="c7"><span><b>7. Инженерная часть</b>В лаборатории выполните «Пример защиты». Проверьте переключение сустава и измерителя. Графики должны меняться вместе с выбранным каналом.</span></label>
+<label class="check"><input type="checkbox" id="c8"><span><b>8. Запуск без сети</b>После установки закройте приложение. При отключённом интернете снова откройте его и выполните демонстрацию из файла. На Windows отдельно проверьте собранную папку на компьютере без установленного Python.</span></label>
+</div>
+<h3>Автоматические тесты исходников</h3>
+<p>Команды выполняются из <code>project</code> после подготовки среды. Для запуска тестов используйте временный каталог профиля. Каталог <code>runs</code> инженерных результатов останется внутри проекта.</p>
+<div class="code" data-lang="Ubuntu · Bash · project"><pre>source .venv/bin/activate
+export MOTIONLAB_HOME="$(mktemp -d)"
+python -m pytest -q -W error
+python -m motionlab.experiments
+python -m motionlab.sport.bench
+unset MOTIONLAB_HOME</pre></div>
+<div class="code" data-lang="Windows · PowerShell 7 · project"><pre>$env:MOTIONLAB_HOME = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+.\.venv\Scripts\python.exe -m pytest -q tests/test_sport_motion.py tests/test_sport_catalog.py tests/test_sport_people.py tests/test_sport_studio.py
+.\.venv\Scripts\python.exe -m motionlab.sport.bench
+.\.venv\Scripts\python.exe -m motionlab.experiments
+Remove-Item Env:MOTIONLAB_HOME</pre></div>
+<p class="sub">Windows-команда запускает выборку по образцу сценария сборки. Для полного прогона в PowerShell используйте <code>.\.venv\Scripts\python.exe -m pytest -q -W error</code>. Сохраните сведения об ошибках и пропусках, особенно по аппаратным функциям Linux. В новом окне терминала переменная тестового профиля отсутствует.</p>
+<h3>С чем сверять результат</h3>
+<table>
+<thead><tr><th>Проверка</th><th>Зафиксировано на Ubuntu 24.04 x64</th></tr></thead>
+<tbody>
+<tr><td>Полный pytest</td><td>16.12.2026 прошёл 191 тест с предупреждениями как ошибками. Успех на новом компьютере проверяется заново.</td></tr>
+<tr><td>Демонстрационное видео</td><td>180 кадров, шесть полных повторов, среднее сходство 85,91% с образцом A. При сравнении с центральным повтором того же видео получено около 97,24%.</td></tr>
+<tr><td>Виртуальный стенд</td><td>Для гармонического движения канал ускорения X показал 93,78% до поправок, 98,75% после калибровки и 95,09% после фильтра. Фильтр вносит задержку. Некоторые другие каналы до калибровки выходят за допуски. Отчёт и графики находятся в новом подкаталоге runs.</td></tr>
+<tr><td>Упаковка</td><td>Оба варианта Ubuntu запускались в изолированной системе с виртуальным экраном без сети и системного Python. Дополнительно проверена пересборка из исходников с локальными пакетами Python.</td></tr>
+<tr><td>Осталось проверить</td><td>Windows EXE, внешние камеры в новом спортивном интерфейсе, один спортсмен в боксе и пара в прыжках на реальной съёмке, соответствие советов разметке тренера.</td></tr>
+</tbody></table>
+<p>Для повторного теста установленной версии Ubuntu из любого каталога используйте встроенную проверку. Параметр <code>--check</code> открывает временный профиль, проверяет распознавание, просмотр и виртуальную лабораторию. Телефон не требуется.</p>
+<div class="code" data-lang="Ubuntu · для установленного DEB"><pre>QT_QPA_PLATFORM=offscreen /opt/MotionLab/MotionLab --check</pre></div>
+</section>
+<section id="device">
+<div class="num">08 / Следующий сеанс</div>
+<h2>Как проверить камеру и телефон</h2>
+<p>Согласуйте запись со всеми участниками. Закрепите камеру на уровне пояса или груди. Начните с расстояния 2–4 м, обеспечьте ровный свет спереди. Сохраняйте запас места у границ кадра для рук и ног. Запись Live хранится локально без звука.</p>
+<div class="two">
+<div class="card"><span class="badge">Основной способ</span><h3>USB Webcam или UVC</h3><p>Подключите внешнюю камеру кабелем данных. На телефоне при наличии такого режима выберите в уведомлении USB «Веб-камера». В MotionLab откройте «Live-тренировка», укажите упражнение и людей, нажмите «Найти USB». В списке явно выберите нужное устройство.</p></div>
+<div class="card"><span class="badge">Если нет USB Webcam</span><h3>Android 12+ и scrcpy</h3><p>Оставьте подключённым один телефон. В настройках разработчика включите отладку по USB. Подтвердите доверие только своему компьютеру. Нажмите «Найти Android». В собранной версии Ubuntu инструменты включены. После опыта отключите отладку.</p></div>
+</div>
+<p>Выберите режим съёмки и эталон. Встаньте в кадр и дождитесь разрешения начать. Проверьте реальную частоту входа и видимость суставов. Нажмите <b>«Начать тренировку»</b>, после движения — <b>«Остановить и разобрать»</b>. На экране качества проверьте подписи и нажмите <b>«Получить разбор»</b>. Пригодность кадров проверяется вновь по записи.</p>
+<h3>Три обязательные пробы с участниками</h3>
+<table>
+<thead><tr><th>Как провести</th><th>Что проверить и записать</th></tr></thead>
+<tbody>
+<tr><td>Один человек спереди</td><td>Выберите «звезду». Оставьте по секунде покоя перед и после трёх полных повторов. Видны стопы и кисти вверху. Сопоставьте количество и моменты вершин с записью вручную.</td></tr>
+<tr><td>Один человек сбоку</td><td>Выберите джеб или кросс и укажите стойку. Ближняя к камере рука движется параллельно экрану, обе кисти и таз видны. Запишите три отдельных контролируемых движения с возвратом. Проверьте сторону и фазы каждого повтора, обращайте внимание на пропуски.</td></tr>
+<tr><td>Два человека</td><td>Выберите «звезду» для пары. A стоит слева, B справа. Сначала выполните три одновременных повтора, затем один с более поздним подъёмом B. Проверьте сохранение ролей, отдельные отчёты и положительную разницу B−A при запаздывании. Отдельно проверьте потерю видимости. Спорные ID нельзя принимать за надёжные.</td></tr>
+</tbody></table>
+<details><summary>Частота кадров, пропуски и повторное подключение</summary>
+<ol>
+<li>Начните с 720p и 30 кадров/с. Для прыжков программный минимум 20, желательно 60. Для прямого движения руки минимум 30, желательно 120 при достаточном освещении. Не все камеры поддерживают эти варианты.</li>
+<li>Для каждого доступного режима 30, 60, 120 или 240 кадров/с снимите около 30 секунд. Отдельно запишите запрос, фактический вход, декодирование, позу, экран, задержку и число пропусков. Проверьте плавность и смаз на паузе. У UVC время измеряется после чтения кадра, точное время экспозиции неизвестно.</li>
+<li>Закройте просмотр. Подключите устройство снова. Затем в отдельном пробном предпросмотре без важной записи отключите кабель. Ожидается сообщение об остановке с возможностью заново выбрать устройство.</li>
+<li>Повторите в слабом свете и с обрезанной кистью. При непригодных данных ожидаются предупреждение или отказ. При слишком медленном распознавании сравните предварительное количество с полным расчётом после остановки.</li>
+</ol>
+</details>
+<details><summary>Как зафиксировать данные для следующего разбора</summary>
+<p>Для каждого опыта используйте одну такую запись. Нажмите «Скопировать» и вставьте в локальный текстовый файл. Имена, адрес телефона и видео для описания проблемы обычно не нужны.</p>
+<div class="code" data-lang="Карточка опыта"><pre>Дата, ОС, процессор, ОЗУ —
+Версия приложения, способ запуска —
+Камера, кабель, разрешение, режим USB —
+Упражнение, число участников, стойка, ракурс —
+Заявлено / вход / декодирование / поза / экран, кадр/с —
+Задержка, мс / потери записи / пригодные кадры, % —
+Повторов вручную / найдено у A и B —
+Время проблемного момента, с —
+Что ожидалось / что получилось —
+Точный текст ошибки и шаги для повторения —</pre></div>
+<p>Для проверки методики запишите серии по десять повторов, отдельно меняйте ракурс, освещение и частоту. Сравните с независимой разметкой тренера по типу замечания и фазе. Отмечайте пропущенные упражнения и ложные советы. Не отбирайте только удачные записи.</p>
+</details>
+</section>
+<section id="lab">
+<div class="num">09 / Инженерный режим</div>
+<h2>Как показать физику и датчики</h2>
+<p>Откройте <b>MotionLab-Lab</b> или выполните <code>bash run.sh lab</code> из подготовленного каталога project на Ubuntu. В лаборатории справочник открывается по F1. Без установки можно открыть в браузере <code>project/EXAMPLE.html</code> с заранее рассчитанным виртуальным опытом.</p>
+<figure><button class="zoom" aria-label="Увеличить изображение лаборатории"><img alt="Окно инженерной лаборатории MotionLab с физической моделью руки" src="@@LAB@@"></button><figcaption>Инженерный интерфейс с параметрами модели и графиками. Увеличьте изображение для просмотра деталей.</figcaption></figure>
+<ol>
+<li>На стенде откройте <b>«Пример защиты»</b>. Выберите локоть. Сверьте целевой и фактический углы. Покажите, в какой момент ошибка максимальна.</li>
+<li>На вкладке «Приводы» выберите текущий эксперимент и сравнение четырёх приводов. Отдельно посмотрите сохранённые контрольные опыты. Сверьте подпись источника данных.</li>
+<li>Переключите площадку виртуального IMU, ось и этап обработки. Сравните идеальный, исходный, калиброванный и отфильтрованный сигналы. Покажите вкладки «Спектр» и «Ошибка». Коды и напряжения зависят от выбранного тракта.</li>
+<li>Для самостоятельной проверки из терминала выполните <code>bash run.sh demo</code> для стенда или <code>bash run.sh example</code> для руки. Откройте выведенный каталог результата. Для руки нужен файл <code>arm_report.html</code>.</li>
+</ol>
+<details><summary>Отдельный опыт с Phyphox</summary>
+<p>Для совместной пробы используйте неподвижную камеру ноутбука и телефон в правой руке. Если телефон уже работает неподвижной камерой, потребуется второе устройство с IMU. Для этого опыта по локальной сети передаются данные датчиков.</p>
+<ol>
+<li>Подключите ноутбук и телефон к своей доверенной сети. В Phyphox откройте опыт с гироскопом и акселерометром с гравитацией, остановите измерение и разрешите удалённый доступ.</li>
+<li>В лаборатории откройте «Phyphox → Два подъёма • совпадение %». Введите адрес с экрана телефона. Выберите камеру и фактическую сторону экрана до старта измерения.</li>
+<li>Держите длинную сторону телефона вдоль предплечья, верхним торцом к локтю. При подъёме руки телефон поворачивается вместе с ней. Следуйте подсказкам. Проверьте, что измерение остановлено, и отключите удалённый доступ.</li>
+<li>Сохраните обе соседние папки опыта. Для просмотра откройте папку камеры с файлом paired-*.json. Расхождение может быть связано с ориентацией телефона, разными точками измерения и синхронизацией.</li>
+</ol>
+</details>
+<p>Контроль по BROAD относится к оценке ориентации. Проверка приводов относится к исполнению команды. Сравнение IMU с моделью относится к симуляции. Эти испытания не устанавливают точность рекомендаций по спортивной технике. Схема <code>project/hardware/MotionLab.kicad_sch</code> предназначена для изучения. Штатный ERC, плата и DRC остаются задачами дальнейшей проверки.</p>
+</section>
+<section id="fix">
+<div class="num">10 / Диагностика</div>
+<h2>Если что-то не так</h2>
+<details><summary>Не находится scripts.sh или run.sh</summary><p>Откройте распакованную папку <code>MotionLab/project</code>. На Ubuntu команда <code>ls run.sh scripts/setup.sh requirements.txt</code> должна вывести три имени. Выполните <code>bash scripts/setup.sh</code>, затем <code>bash run.sh</code>. В Windows используйте PowerShell и <a href="#windows">раздел 03</a>.</p></details>
+<details><summary>Ошибка контрольной суммы при установке</summary><p>Убедитесь, что распакованы все файлы. Установщик сверяет исходную версию, поэтому правки кода или преобразование окончаний строк меняют хэш. Сохраните изменения отдельно и проверьте новую распаковку. Не удаляйте файл контрольных сумм ради обхода ошибки.</p></details>
+<details><summary>Ubuntu не открывает приложение или сообщает об ошибке Qt</summary><p>Попробуйте запустить программу из графического рабочего стола и проверьте, что извлечена вся папка с _internal. На флешке может быть запрещён запуск. Перенесите каталог на локальный диск. При ошибках xcb, OpenGL или libGLESv2 установите DEB через apt для разрешения системных зависимостей либо выполните системный шаг <a href="#ubuntu">раздела 02</a> для исходников.</p></details>
+<details><summary>Windows не видит py, ffmpeg или запрещает работу скрипта</summary><p>Проверьте <code>py -3.12 --version</code> и <code>Get-Command ffmpeg</code> в новом PowerShell 7. Если запуск .ps1 запрещён политикой, используйте прямые команды Python из раздела 03. Для сборки обратитесь к администратору. Отключать защиту ОС не требуется.</p></details>
+<details><summary>Не загружается видео или не находится модель</summary><p>Проверьте наличие <code>project/pose.task</code> и <code>project/sample.webm</code>. В установленной версии не перемещайте отдельные файлы программы. Для собственного ролика попробуйте экспорт MP4 с H.264, исходной скоростью и правильной ориентацией. Если профиль не видит повтор, оставьте исходную позу и полный возврат, проверьте ракурс, руку и частоту кадров.</p></details>
+<details><summary>Телефон не появился в списке</summary><p>Проверьте кабель передачи данных, режим телефона и доступ к камере. Закройте программы, занявшие устройство. В Ubuntu для UVC нужен v4l-utils. Для Android с отладкой в исходном проекте выполните <code>bash run.sh usb</code>. Если видите unauthorized, подтвердите запрос на телефоне. Для пути USB Webcam отладка не нужна. При недоступном режиме используйте другой заявленный вариант.</p></details>
+<details><summary>Где история и как не потерять данные</summary><p>Выберите «Настройки → Открыть хранилище». Обычно это <code>~/.local/share/MotionLab</code> в Ubuntu или <code>%LOCALAPPDATA%\MotionLab</code> в Windows. Для личной резервной копии закройте приложение и отдельно сохраните эту папку и исходные загруженные видео. Проект хранит пути к ним. При смене компьютера старые пути могут не существовать. Для анализа заново выберите файл. Папку данных не передавайте вместе с общедоступной копией программы.</p></details>
+<details><summary>Где искать подробности по проекту</summary><p>Здесь все команды указаны для каталога <code>project</code>. В старых руководствах он может называться корнем проекта или папкой с run.sh.</p><p>Внутри <code>project</code> откройте <b>START.html</b> для инженерного показа, <b>HANDBOOK.html</b> для кнопок и параметров, <b>EXAMPLE.html</b> для примера отчёта. Разработчику пригодятся BUILD.md, SPORT_ALGORITHMS.md, SPORT_VALIDATION.md, PROJECT_STATUS.md и ROADMAP.md. История работ идёт от ранних экспериментов к текущему выпуску.</p></details>
+</section>
+<footer>
+<p><b>Источники примеров.</b> Движения из <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>, NSF EIA-0196217, записи 14_01 и 22_16. Спортивный уровень участников и техника тренером не подтверждены. Видео на экране результатов — фрагмент 5–11 с <a href="https://commons.wikimedia.org/wiki/File:Jumping_Jacks-GcfADxQr0kI.webm">Jumping Jacks</a>, Paul Sandburg Fitness, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Фрагмент уменьшен до 720p и перекодирован без звука.</p>
+<p>Текст, стили и снимки экранов встроены в HTML. Для перехода на сайты источников и загрузок нужен интернет.</p>
+<a class="action" href="#start">↑ К началу</a>
+</footer>
+</main>
+<dialog id="viewer" aria-label="Просмотр снимка"><div class="split"><strong>MotionLab</strong><button type="button" id="close">Закрыть ×</button></div><img alt=""></dialog>
+<script>
+const all = sel => Array.from(document.querySelectorAll(sel));
+for (const code of all('.code')) {
+  const block = code.querySelector('pre');
+  const head = document.createElement('div');
+  head.className = 'codehead';
+  head.textContent = code.dataset.lang;
+  if (code.dataset.lang !== 'Состав архива') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Скопировать';
+    btn.addEventListener('click',async () => {
+      try {
+        await navigator.clipboard.writeText(block.textContent);
+        btn.textContent = 'Скопировано';
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(block);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = 'Нажмите Ctrl+C';
+      }
+      setTimeout(()=> btn.textContent='Скопировать', 2600);
+    });
+    head.append(btn);
+  }
+  code.prepend(head);
+}
+const checks = all('.check input');
+const key = 'motionlab-transfer-1.0-checks';
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '[]');
+  for (const c of checks) c.checked = saved.includes(c.id);
+} catch {}
+function countChecks(){
+  const done=checks.filter(c=>c.checked).map(c=>c.id);
+  document.getElementById('counter').textContent='Выполнено '+done.length+' из '+checks.length;
+  document.getElementById('done').value=done.length;
+  try {localStorage.setItem(key,JSON.stringify(done))} catch {}
+}
+countChecks();
+checks.forEach(c=>c.addEventListener('change',countChecks));
+document.getElementById('reset').onclick=()=>{
+  if (!checks.some(c=>c.checked) || !confirm('Снять отметки проверок в этом браузере?')) return;
+  checks.forEach(c=>c.checked=false);
+  countChecks();
+};
+const viewer=document.getElementById('viewer');
+all('button.zoom').forEach(button=>button.onclick=()=>{
+  const img=button.querySelector('img');
+  const large=viewer.querySelector('img');
+  large.src=img.src;
+  large.alt=img.alt;
+  viewer.showModal();
+});
+document.getElementById('close').onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+const links=all('nav a');
+const pages=all('main section');
+function setSection(){
+  const active=pages.filter(x=>x.getBoundingClientRect().top<=Math.min(190,innerHeight*.28)).pop() || pages[0];
+  links.forEach(l=>l.classList.toggle('active',l.hash==='#'+active.id));
+}
+addEventListener('scroll',setSection,{passive:true});
+setSection();
+let closed=[];
+addEventListener('beforeprint',()=>{closed=all('details:not([open])');closed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+document.getElementById('print').onclick=()=>window.print();
+</script>
+</body></html>
