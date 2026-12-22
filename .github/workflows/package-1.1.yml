@@ -1,0 +1,69 @@
+name: Package MotionLab 1.1.0
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50653474428
+          name: MotionLab-ubuntu
+          path: packages
+      - run: gh release upload sport-v1.1.0 packages/*.deb packages/*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install packaging tools
+        shell: pwsh
+        run: |
+          choco install ffmpeg innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Build tools unavailable' }
+          "C:\Program Files (x86)\Inno Setup 6" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          python -m venv .venv
+      - name: Package portable ZIP and installer
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: ./packaging/windows.ps1 -PackageOnly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-packages
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            dist/MotionLab-Windows-x64.zip
+            dist/MotionLab-Setup.exe
+  publish:
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Windows-packages
+      - name: Attach Windows downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload sport-v1.1.0 MotionLab-Setup.exe MotionLab-Windows-x64.zip --clobber
+          gh api "repos/$GH_REPO/releases/tags/sport-v1.1.0" --jq '.assets[] | select(.name != "SHA256SUMS") | (.digest | sub("^sha256:";"")) + "  " + .name' >SHA256SUMS
+          gh release upload sport-v1.1.0 SHA256SUMS --clobber
